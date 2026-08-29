@@ -1,0 +1,49 @@
+.counters__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.counter__label {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+.counter__value {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter--human .counter__value {
+  color: var(--human);
+}
+
+.counter--robot .counter__value {
+  color: var(--robot);
+}
+
+.counter--draw .counter__value {
+  color: var(--draw);
+}
+
+.counters__notice {
+  margin: 0.625rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
