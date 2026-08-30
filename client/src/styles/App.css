@@ -45,6 +45,18 @@
   color: var(--muted);
   font-size: 0.9375rem;
   text-align: center;
+  animation: status-in 0.3s ease both;
+}
+
+@keyframes status-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .app__reset {
@@ -87,4 +99,18 @@
 
 .footer__link {
   color: var(--draw);
+  transition: opacity 0.2s ease;
+}
+
+.footer__link:hover {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__status,
+  .app__reset,
+  .footer__link {
+    animation: none;
+    transition: none;
+  }
 }

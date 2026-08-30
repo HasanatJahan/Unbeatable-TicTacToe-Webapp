@@ -16,6 +16,7 @@
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--surface);
+  transition: border-color 0.3s ease;
 }
 
 .counter__label {
@@ -27,6 +28,19 @@
 .counter__value {
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
+  /* Rolls up from below as the old value is replaced. */
+  animation: count-up 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes count-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .counter--human .counter__value {
@@ -46,4 +60,25 @@
   color: var(--muted);
   font-size: 0.75rem;
   text-align: center;
+  animation: notice-in 0.3s ease both;
+}
+
+@keyframes notice-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter,
+  .counter__value,
+  .counters__notice {
+    animation: none;
+    transition: none;
+  }
 }

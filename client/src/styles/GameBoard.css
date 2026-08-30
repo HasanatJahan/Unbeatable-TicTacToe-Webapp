@@ -17,12 +17,25 @@
   font-size: 2.5rem;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .board__cell:hover:not(:disabled) {
   border-color: var(--human);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+}
+
+/* An empty, playable square hints at the mark it would receive. */
+.board__cell:hover:not(:disabled)::after {
+  content: 'X';
+  color: var(--human);
+  opacity: 0.25;
+  animation: mark-hint 0.15s ease both;
+}
+
+.board__cell:active:not(:disabled) {
+  transform: translateY(-1px);
+  transition-duration: 0.05s;
 }
 
 .board__cell:disabled {
@@ -37,14 +50,71 @@
   color: var(--robot);
 }
 
+/* The mark itself: overshoots slightly, then settles. */
+.board__mark {
+  display: block;
+  animation: mark-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes mark-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mark-hint {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+
+/*
+ * The winning line lifts and glows, one square after the next, so the eye is
+ * led along the line rather than having all three flash at once.
+ */
 .board__cell--winning {
   border-color: currentColor;
   background: color-mix(in srgb, currentColor 15%, var(--surface));
+  animation: win-glow 0.75s ease-in-out calc(var(--win-order, 0) * 0.11s) 2 both;
+}
+
+@keyframes win-glow {
+  0%,
+  100% {
+    transform: translateY(0);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px 2px currentColor;
+  }
 }
 
 @media (max-width: 24rem) {
   .board {
     grid-template-columns: repeat(3, 4.5rem);
     grid-template-rows: repeat(3, 4.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board__cell,
+  .board__mark,
+  .board__cell--winning,
+  .board__cell:hover:not(:disabled)::after {
+    animation: none;
+    transition: none;
+  }
+
+  .board__cell:hover:not(:disabled) {
+    transform: none;
   }
 }

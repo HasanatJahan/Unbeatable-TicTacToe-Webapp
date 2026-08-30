@@ -31,7 +31,8 @@ export default function App() {
       <CounterDashboard stats={stats} offline={offline} />
 
       <main className="app__game">
-        <p className="app__status" role="status">
+        {/* Keyed on the text so each new status fades in rather than swapping. */}
+        <p className="app__status" role="status" key={statusFor(game)}>
           {statusFor(game)}
         </p>
 
