@@ -7,7 +7,7 @@ export default function Header() {
         Unbeatable <span className="header__accent">Tic-Tac-Toe</span>
       </h1>
       <p className="header__subtitle">
-        You are <strong>X</strong> and you move first. Good luck with that.
+        You are <strong>X</strong>. A draw is the best anyone can do.
       </p>
     </header>
   );

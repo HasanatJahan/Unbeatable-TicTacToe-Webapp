@@ -6,7 +6,7 @@
 export const MINIMAX_VIDEO_URL = 'https://www.youtube.com/watch?v=l-hh51ncgDI';
 
 export const CONSOLATION_MESSAGE =
-  'Despair not! The robots have not won — math did.';
+  'Despair not! The robots have not won, math did.';
 
 /**
  * Where the scoreboard API lives.

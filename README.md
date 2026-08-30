@@ -1,10 +1,11 @@
 # Unbeatable Tic-Tac-Toe
 
 A web version of [Unbeatable_TicTacToe](https://github.com/HasanatJahan/Unbeatable_TicTacToe).
-You play X and move first. The robot plays minimax, so the best you can do is a
-draw — and a global scoreboard keeps count of everyone's attempts.
+You play X, and you choose who opens. The robot plays minimax, so the best you
+can do is a draw either way — and a global scoreboard keeps count of everyone's
+attempts.
 
-> Despair not! The robots have not won — math did.
+> Despair not! The robots have not won, math did.
 > [Learn how here.](https://www.youtube.com/watch?v=l-hh51ncgDI)
 
 ## Running it
@@ -43,8 +44,8 @@ cd client
 npm test
 ```
 
-`src/game/minimax.test.js` plays out *every* line the human could choose and
-asserts none of them ends in a human win.
+`src/game/minimax.test.js` plays out *every* line the human could choose, from
+both starting positions, and asserts none of them ends in a human win.
 
 ## How it's put together
 
@@ -54,7 +55,7 @@ client/src/
     rules.js       Pure tic-tac-toe: board, winner, legal moves. No React.
     minimax.js     The opponent. Depends on rules.js and nothing else.
   hooks/
-    useGame.js     One game's state machine (whose turn, robot replies, reset).
+    useGame.js     One game's state machine (who opens, whose turn, reset).
     useStats.js    The global scoreboard, with offline fallback.
   api/statsApi.js  The only file that knows the API's shape.
   components/      Presentational only — props in, clicks out.

@@ -14,6 +14,34 @@ import {
 const board = (cells) =>
   cells.split('').map((c) => (c === 'X' ? HUMAN : c === 'O' ? ROBOT : EMPTY));
 
+/**
+ * Play out every line the human could choose and hand each finished board to
+ * `check`. The robot's own ties are all equally optimal, so following one is
+ * sound; the human's choices are explored exhaustively.
+ */
+function everyHumanLine(humanOpens, check) {
+  let games = 0;
+
+  const explore = (current, humanToMove) => {
+    if (isGameOver(current)) {
+      games += 1;
+      check(current);
+      return;
+    }
+
+    if (humanToMove) {
+      for (const move of availableMoves(current)) {
+        explore(play(current, move, HUMAN), false);
+      }
+    } else {
+      explore(play(current, bestMove(current), ROBOT), true);
+    }
+  };
+
+  explore(emptyBoard(), humanOpens);
+  return games;
+}
+
 describe('minimax', () => {
   it('takes an immediate win', () => {
     // Robot has two in the top row and the third cell is free.
@@ -34,31 +62,21 @@ describe('minimax', () => {
     expect(bestMove(board('XOX' + 'XOO' + 'OXX'))).toBeNull();
   });
 
-  /**
-   * The headline claim: the human cannot win. We exhaustively play out *every*
-   * line the human could choose (the robot's own ties are equally optimal, so
-   * sampling one is sound) and assert no line ever ends in a human win.
-   */
-  it('never loses, against every possible human strategy', () => {
-    let games = 0;
+  it('treats every opening move as a draw on an empty board', () => {
+    // Perfect play from either side draws, so nothing distinguishes the nine
+    // openings. This is what lets the robot vary its first move.
+    expect(bestMoves(emptyBoard())).toHaveLength(9);
+  });
 
-    const explore = (current, humanToMove) => {
-      if (isGameOver(current)) {
-        games += 1;
-        expect(winner(current)).not.toBe(HUMAN);
-        return;
-      }
-
-      if (humanToMove) {
-        for (const move of availableMoves(current)) {
-          explore(play(current, move, HUMAN), false);
-        }
-      } else {
-        explore(play(current, bestMove(current), ROBOT), true);
-      }
-    };
-
-    explore(emptyBoard(), true); // Human moves first.
+  // The headline claim, checked from both starting positions since either
+  // player may open.
+  it.each([
+    ['the human opens', true],
+    ['the robot opens', false],
+  ])('never loses when %s', (_label, humanOpens) => {
+    const games = everyHumanLine(humanOpens, (finished) => {
+      expect(winner(finished)).not.toBe(HUMAN);
+    });
 
     expect(games).toBeGreaterThan(0);
   });

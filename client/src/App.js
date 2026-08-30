@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import CounterDashboard from './components/CounterDashboard';
 import Footer from './components/Footer';
 import GameBoard from './components/GameBoard';
 import Header from './components/Header';
-import { RESULT } from './game/rules';
+import StarterToggle from './components/StarterToggle';
+import { HUMAN, RESULT } from './game/rules';
 import { TURN, useGame } from './hooks/useGame';
 import { useStats } from './hooks/useStats';
 import './styles/App.css';
@@ -22,7 +23,18 @@ function statusFor({ outcome, turn }) {
 
 export default function App() {
   const { stats, offline, record } = useStats();
-  const game = useGame({ onGameOver: record });
+  const [firstPlayer, setFirstPlayer] = useState(HUMAN);
+  const game = useGame({ onGameOver: record, firstPlayer });
+
+  const status = statusFor(game);
+
+  // Choosing a starter begins a fresh game immediately. The starter is passed
+  // to reset() rather than read back from state, so there is no render to wait
+  // on between the two.
+  const chooseFirstPlayer = (mark) => {
+    setFirstPlayer(mark);
+    game.reset(mark);
+  };
 
   return (
     <div className="app">
@@ -32,8 +44,8 @@ export default function App() {
 
       <main className="app__game">
         {/* Keyed on the text so each new status fades in rather than swapping. */}
-        <p className="app__status" role="status" key={statusFor(game)}>
-          {statusFor(game)}
+        <p className="app__status" role="status" key={status}>
+          {status}
         </p>
 
         <GameBoard
@@ -43,14 +55,22 @@ export default function App() {
           onCellSelect={game.playHumanMove}
         />
 
-        <button
-          type="button"
-          className="app__reset"
-          onClick={game.reset}
-          disabled={game.turn === TURN.ROBOT}
-        >
-          {game.outcome ? 'Play again' : 'Restart'}
-        </button>
+        <div className="app__controls">
+          <StarterToggle
+            firstPlayer={firstPlayer}
+            onChange={chooseFirstPlayer}
+            disabled={game.isThinking}
+          />
+
+          <button
+            type="button"
+            className="app__reset"
+            onClick={() => game.reset()}
+            disabled={game.isThinking}
+          >
+            {game.outcome ? 'Play again' : 'Restart'}
+          </button>
+        </div>
       </main>
 
       <Footer />
