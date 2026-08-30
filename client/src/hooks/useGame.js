@@ -15,7 +15,7 @@ const turnFor = (mark) => (mark === ROBOT ? TURN.ROBOT : TURN.HUMAN);
 
 /**
  * Drives one game of tic-tac-toe. The human is always X, the robot always O,
- * but either may open — `firstPlayer` decides, and `reset(starter)` can change
+ * but either may open. `firstPlayer` decides, and `reset(starter)` can change
  * it for the next game.
  *
  * `onGameOver(result)` fires exactly once per finished game. It is called from

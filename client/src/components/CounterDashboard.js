@@ -33,7 +33,7 @@ export default function CounterDashboard({ stats, offline }) {
 
       {offline && (
         <p className="counters__notice" role="status">
-          Scoreboard offline — showing this session only.
+          Scoreboard offline. Showing this session only.
         </p>
       )}
     </section>

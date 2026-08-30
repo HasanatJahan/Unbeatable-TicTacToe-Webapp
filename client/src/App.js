@@ -1,40 +1,55 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import CounterDashboard from './components/CounterDashboard';
 import Footer from './components/Footer';
 import GameBoard from './components/GameBoard';
 import Header from './components/Header';
 import StarterToggle from './components/StarterToggle';
-import { HUMAN, RESULT } from './game/rules';
+import { OUTCOME_MESSAGES } from './config';
+import { HUMAN } from './game/rules';
 import { TURN, useGame } from './hooks/useGame';
 import { useStats } from './hooks/useStats';
 import './styles/App.css';
 
-const OUTCOME_MESSAGE = {
-  [RESULT.HUMAN]: 'You won. That should be impossible — please open an issue.',
-  [RESULT.ROBOT]: 'The robot wins.',
-  [RESULT.DRAW]: "A draw — and a draw is the ceiling. That's as good as it gets.",
-};
-
-function statusFor({ outcome, turn }) {
-  if (outcome) return OUTCOME_MESSAGE[outcome];
-  return turn === TURN.ROBOT ? 'The robot is thinking…' : 'Your move.';
-}
+const randomFrom = (list) => list[Math.floor(Math.random() * list.length)];
 
 export default function App() {
   const { stats, offline, record } = useStats();
   const [firstPlayer, setFirstPlayer] = useState(HUMAN);
-  const game = useGame({ onGameOver: record, firstPlayer });
 
-  const status = statusFor(game);
+  // The line shown when a game ends. Chosen once, when the game ends, so it
+  // stays put instead of reshuffling on every unrelated re-render.
+  const [outcomeMessage, setOutcomeMessage] = useState(null);
 
-  // Choosing a starter begins a fresh game immediately. The starter is passed
-  // to reset() rather than read back from state, so there is no render to wait
-  // on between the two.
+  const handleGameOver = useCallback(
+    (outcome) => {
+      record(outcome);
+      setOutcomeMessage(randomFrom(OUTCOME_MESSAGES[outcome]));
+    },
+    [record]
+  );
+
+  const game = useGame({ onGameOver: handleGameOver, firstPlayer });
+
+  // Omitting the starter keeps whoever opened last.
+  const startGame = (starter) => {
+    setOutcomeMessage(null);
+    game.reset(starter);
+  };
+
   const chooseFirstPlayer = (mark) => {
     setFirstPlayer(mark);
-    game.reset(mark);
+    startGame(mark);
   };
+
+  let status;
+  if (game.outcome) {
+    status = outcomeMessage;
+  } else if (game.turn === TURN.ROBOT) {
+    status = 'The robot is thinking...';
+  } else {
+    status = 'Your move.';
+  }
 
   return (
     <div className="app">
@@ -65,7 +80,7 @@ export default function App() {
           <button
             type="button"
             className="app__reset"
-            onClick={() => game.reset()}
+            onClick={() => startGame()}
             disabled={game.isThinking}
           >
             {game.outcome ? 'Play again' : 'Restart'}

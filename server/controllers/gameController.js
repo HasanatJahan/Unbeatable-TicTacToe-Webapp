@@ -1,6 +1,6 @@
 /**
  * Request handling for the scoreboard. Knows nothing about how stats are
- * stored — it is handed a StatsStore and calls it.
+ * stored. It is handed a StatsStore and calls it.
  */
 
 /** The vocabulary the client posts, mapped to the fields we keep. */

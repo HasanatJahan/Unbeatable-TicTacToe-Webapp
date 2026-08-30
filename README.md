@@ -2,7 +2,7 @@
 
 A web version of [Unbeatable_TicTacToe](https://github.com/HasanatJahan/Unbeatable_TicTacToe).
 You play X, and you choose who opens. The robot plays minimax, so the best you
-can do is a draw either way — and a global scoreboard keeps count of everyone's
+can do is a draw either way, and a global scoreboard keeps count of everyone's
 attempts.
 
 > Despair not! The robots have not won, math did.
@@ -12,7 +12,7 @@ attempts.
 
 Two processes: the React client and the scoreboard API. Open two terminals.
 
-**Terminal 1 — the API**
+**Terminal 1: the API**
 
 ```bash
 cd server
@@ -23,7 +23,7 @@ npm run dev      # or: npm start
 It listens on <http://localhost:5050> and writes totals to `server/data/stats.json`,
 which it creates on the first finished game.
 
-**Terminal 2 — the client**
+**Terminal 2: the client**
 
 ```bash
 cd client
@@ -34,7 +34,7 @@ npm start
 Opens <http://localhost:3000>. The dev server forwards `/api` to the API for you
 (the `proxy` field in `client/package.json`), so there's no CORS setup.
 
-You can skip the server entirely — the game still plays, and the scoreboard just
+You can skip the server entirely. The game still plays, and the scoreboard just
 says it's offline and counts your session only.
 
 ### Tests
@@ -58,7 +58,7 @@ client/src/
     useGame.js     One game's state machine (who opens, whose turn, reset).
     useStats.js    The global scoreboard, with offline fallback.
   api/statsApi.js  The only file that knows the API's shape.
-  components/      Presentational only — props in, clicks out.
+  components/      Presentational only: props in, clicks out.
   config.js        Video URL, message text, API base, thinking delay.
 
 server/
@@ -76,7 +76,7 @@ The layers only ever point downward: components → hooks → game rules, and ro
 
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
-| `GET` | `/api/stats` | — | `{ humanWins, robotWins, draws }` |
+| `GET` | `/api/stats` | none | `{ humanWins, robotWins, draws }` |
 | `POST` | `/api/games` | `{ "result": "human" \| "robot" \| "draw" }` | the updated totals |
 
 ### Swapping the storage

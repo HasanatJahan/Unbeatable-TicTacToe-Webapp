@@ -8,8 +8,8 @@ import '../styles/GameBoard.css';
  * reports which cell was chosen.
  *
  * Marks are wrapped in their own element so that placing one mounts a fresh
- * node and its entry animation plays exactly once — no timers, and no replay on
- * unrelated re-renders.
+ * node and its entry animation plays exactly once, with no timers and no replay
+ * on unrelated re-renders.
  */
 export default function GameBoard({ board, winningLine, disabled, onCellSelect }) {
   return (
