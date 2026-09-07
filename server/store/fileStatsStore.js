@@ -62,7 +62,7 @@ function createFileStatsStore(filePath) {
     return settled;
   }
 
-  return { read, increment };
+  return { name: `json file (${filePath})`, read, increment };
 }
 
 module.exports = { createFileStatsStore, ZERO };

@@ -65,7 +65,9 @@ server/
   server.js                  Wiring: build a store, mount the routes.
   routes/gameRoutes.js       GET /api/stats, POST /api/games
   controllers/gameController.js
-  store/fileStatsStore.js    Persistence.
+  store/index.js             Picks the backend. The only place that decides.
+  store/fileStatsStore.js    JSON file, the local default.
+  store/mongoStatsStore.js   MongoDB, used when MONGODB_URI is set.
   middleware/errorMiddleware.js
 ```
 
@@ -79,17 +81,45 @@ The layers only ever point downward: components → hooks → game rules, and ro
 | `GET` | `/api/stats` | none | `{ humanWins, robotWins, draws }` |
 | `POST` | `/api/games` | `{ "result": "human" \| "robot" \| "draw" }` | the updated totals |
 
-### Swapping the storage
+### Where the totals live
 
-`server/store/fileStatsStore.js` implements a two-method contract:
+Both backends implement the same two-method contract:
 
 ```js
 read()           // -> Promise<{ humanWins, robotWins, draws }>
 increment(field) // -> Promise<updated totals>
 ```
 
-To move to MongoDB, write `store/mongoStatsStore.js` with those two methods and
-change the one line in `server.js` that builds the store. Nothing else changes.
+`store/index.js` picks between them, and it is the only file that knows the
+difference:
+
+| `MONGODB_URI` | backend | notes |
+| --- | --- | --- |
+| unset | `fileStatsStore` | writes `server/data/stats.json` |
+| set | `mongoStatsStore` | `STATS_FILE` is ignored |
+
+The two handle concurrency differently, which is the reason both exist. The file
+store serialises writes through a promise chain, because a read-modify-write on
+a file loses updates when two games finish at once. Mongo needs no such queue:
+`$inc` is applied by the database, so concurrent updates cannot overwrite each
+other. Adding a third backend means one more file with those two methods.
+
+## Deploying
+
+The server can host the client, which makes the API same-origin: no CORS, and
+`REACT_APP_API_BASE` stays empty. On any host that runs Node:
+
+1. Build the client: `cd client && npm run build`. If `client/build` exists,
+   the server serves it automatically and falls back to `index.html` for
+   client-side routes.
+2. Set `MONGODB_URI` (a free Atlas cluster is enough). Without it the server
+   writes a JSON file, which most hosts erase on every redeploy, so the
+   scoreboard would silently reset.
+3. Start with `npm start` in `server/`. The host's `PORT` is picked up
+   automatically, and `SIGTERM` closes the database connection cleanly.
+
+Until this is deployed somewhere public, "global" means "everyone using your
+machine".
 
 ## Known limits
 
@@ -98,5 +128,5 @@ Deliberate, for now:
 - **The scoreboard trusts the client.** Anyone can POST a result directly. Fine
   for a fun counter; it would need real game verification to be meaningful.
 - **The JSON file assumes one server process.** Writes are serialised within a
-  process, but two processes sharing one file would still race. That's the point
-  at which you want a real database.
+  process, but two processes sharing one file would still race. Use `MONGODB_URI`
+  once more than one process is involved.
