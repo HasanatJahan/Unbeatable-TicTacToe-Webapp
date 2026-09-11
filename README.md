@@ -1,5 +1,7 @@
 # Unbeatable Tic-Tac-Toe
 
+**Play it: <https://unbeatable-tic-tac-toe-webapp.vercel.app>**
+
 A web version of [Unbeatable_TicTacToe](https://github.com/HasanatJahan/Unbeatable_TicTacToe).
 You play X, and you choose who opens. The robot plays minimax, so the best you
 can do is a draw either way, and a global scoreboard keeps count of everyone's
@@ -64,6 +66,7 @@ client/src/
   api/statsApi.js  The only file that knows the API's shape.
   components/      Presentational only: props in, clicks out.
   config.js        Video URL, message text, API base, thinking delay.
+  easterEgg.js     Console greeting for whoever opens DevTools.
 
 shared/                      Used by both deployment targets.
   statsService.js            The scoreboard's decisions. No web framework.
@@ -129,12 +132,21 @@ with two serverless functions. Nothing sleeps, nothing cold-starts, and the
 client needs no change: the site and its functions share an origin, so
 `REACT_APP_API_BASE` stays empty and there is no CORS to configure.
 
+It is live on Vercel, backed by Upstash Redis. Pushing to `main` deploys.
+
+To stand up your own copy:
+
 1. **Create a free Upstash Redis database.** No card required. Copy the two
    values it shows you: the REST URL and the REST token.
-2. **Import the repo into Vercel.** `vercel.json` already sets the build command
-   and output directory, and `api/*.js` become functions automatically.
+2. **Import the repo into Vercel.** Leave the root directory as `./`, since
+   `api/` lives at the repo root and pointing it at `client/` would hide the
+   functions. `vercel.json` handles the build command and output directory.
 3. **Add the environment variables** `UPSTASH_REDIS_REST_URL` and
-   `UPSTASH_REDIS_REST_TOKEN` in the Vercel project settings, then deploy.
+   `UPSTASH_REDIS_REST_TOKEN`, ticked for every environment, then deploy.
+
+Share the short domain, not the per-deployment URL. Vercel gives each deployment
+a permanent URL with a hash in it, and those sit behind Deployment Protection;
+the short alias always points at current production and is public.
 
 Free tiers as of this writing: Upstash gives 500,000 commands per month, and one
 game costs 2. Vercel's Hobby plan is free for personal, non-commercial projects.
@@ -148,8 +160,12 @@ build`, then start the server, and you get the production shape on one origin
 without deploying. Delete `client/build` afterwards, or the server will keep
 serving that snapshot instead of whatever you have changed since.
 
-Until this is deployed somewhere public, "global" means "everyone using your
-machine".
+Two Express behaviours do not carry over to Vercel, which does its own routing:
+an unknown `/api` path returns Vercel's HTML 404 rather than the JSON one, and
+there is no single-page fallback for deep routes. Neither matters today, since
+the app has no client-side routing and never requests unknown API paths. Adding
+a router would mean adding a rewrite to `vercel.json`.
+
 
 ## Known limits
 
