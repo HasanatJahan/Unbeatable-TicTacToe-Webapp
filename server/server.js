@@ -5,15 +5,18 @@ const path = require('path');
 const express = require('express');
 
 const { createGameRoutes } = require('./routes/gameRoutes');
-const { createStatsStore } = require('./store');
+const { createStatsStore } = require('../shared/stores');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 
 // Not 5000: on macOS the AirPlay Receiver holds that port and answers every
 // request with a 403, which looks exactly like a broken API.
 const PORT = process.env.PORT || 5050;
 
-// Chooses MongoDB when MONGODB_URI is set, the JSON file otherwise.
-const store = createStatsStore();
+// Chooses Upstash Redis when its two env vars are set, the JSON file
+// otherwise. Local development needs no configuration at all.
+const store = createStatsStore(process.env, {
+  statsFile: path.join(__dirname, 'data', 'stats.json'),
+});
 
 const app = express();
 

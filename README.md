@@ -40,12 +40,16 @@ says it's offline and counts your session only.
 ### Tests
 
 ```bash
-cd client
-npm test
+cd client && npm test     # the game: minimax, rules
+cd server && npm test     # the scoreboard: service, stores
 ```
 
-`src/game/minimax.test.js` plays out *every* line the human could choose, from
-both starting positions, and asserts none of them ends in a human win.
+`client/src/game/minimax.test.js` plays out *every* line the human could choose,
+from both starting positions, and asserts none of them ends in a human win.
+
+The scoreboard tests use Node's built-in runner, so they need no test framework.
+They cover result validation, backend selection, and the exact Redis commands the
+Upstash store sends.
 
 ## How it's put together
 
@@ -61,18 +65,28 @@ client/src/
   components/      Presentational only: props in, clicks out.
   config.js        Video URL, message text, API base, thinking delay.
 
-server/
+shared/                      Used by both deployment targets.
+  statsService.js            The scoreboard's decisions. No web framework.
+  stores/index.js            Picks the backend. The only place that decides.
+  stores/fileStatsStore.js   JSON file, the local default.
+  stores/upstashStatsStore.js  Redis over HTTP, used in production.
+
+server/                      Local development only.
   server.js                  Wiring: build a store, mount the routes.
   routes/gameRoutes.js       GET /api/stats, POST /api/games
-  controllers/gameController.js
-  store/index.js             Picks the backend. The only place that decides.
-  store/fileStatsStore.js    JSON file, the local default.
-  store/mongoStatsStore.js   MongoDB, used when MONGODB_URI is set.
+  controllers/gameController.js   Thin Express adapter over statsService.
   middleware/errorMiddleware.js
+
+api/                         Production. Vercel serverless functions.
+  stats.js, games.js         Thin adapters over the same statsService.
 ```
 
-The layers only ever point downward: components → hooks → game rules, and routes
-→ controller → store. Nothing reaches back up.
+The layers only ever point downward: components -> hooks -> game rules, and
+handler -> service -> store. Nothing reaches back up.
+
+`server/` and `api/` are two adapters over one service. That is why the same
+validation and the same storage code run locally and in production, and why
+neither deployment target can quietly drift from the other.
 
 ### The API
 
@@ -90,33 +104,49 @@ read()           // -> Promise<{ humanWins, robotWins, draws }>
 increment(field) // -> Promise<updated totals>
 ```
 
-`store/index.js` picks between them, and it is the only file that knows the
-difference:
+`shared/stores/index.js` picks between them, and it is the only file that knows
+the difference:
 
-| `MONGODB_URI` | backend | notes |
+| environment | backend | notes |
 | --- | --- | --- |
-| unset | `fileStatsStore` | writes `server/data/stats.json` |
-| set | `mongoStatsStore` | `STATS_FILE` is ignored |
+| nothing set | `fileStatsStore` | writes `server/data/stats.json` |
+| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | `upstashStatsStore` | `STATS_FILE` is ignored |
+
+Setting only one of the two Upstash variables throws at startup rather than
+falling back to the file. A silent fallback would look healthy in a deploy log
+and then reset the scoreboard on every redeploy.
 
 The two handle concurrency differently, which is the reason both exist. The file
 store serialises writes through a promise chain, because a read-modify-write on
-a file loses updates when two games finish at once. Mongo needs no such queue:
-`$inc` is applied by the database, so concurrent updates cannot overwrite each
-other. Adding a third backend means one more file with those two methods.
+a file loses updates when two games finish at once. Redis needs no such queue:
+`HINCRBY` happens inside the database, so concurrent updates cannot overwrite
+each other. Adding a third backend means one more file with those two methods.
 
 ## Deploying
 
-The server can host the client, which makes the API same-origin: no CORS, and
-`REACT_APP_API_BASE` stays empty. On any host that runs Node:
+This app is a static bundle plus one counter, so it deploys as a static site
+with two serverless functions. Nothing sleeps, nothing cold-starts, and the
+client needs no change: the site and its functions share an origin, so
+`REACT_APP_API_BASE` stays empty and there is no CORS to configure.
 
-1. Build the client: `cd client && npm run build`. If `client/build` exists,
-   the server serves it automatically and falls back to `index.html` for
-   client-side routes.
-2. Set `MONGODB_URI` (a free Atlas cluster is enough). Without it the server
-   writes a JSON file, which most hosts erase on every redeploy, so the
-   scoreboard would silently reset.
-3. Start with `npm start` in `server/`. The host's `PORT` is picked up
-   automatically, and `SIGTERM` closes the database connection cleanly.
+1. **Create a free Upstash Redis database.** No card required. Copy the two
+   values it shows you: the REST URL and the REST token.
+2. **Import the repo into Vercel.** `vercel.json` already sets the build command
+   and output directory, and `api/*.js` become functions automatically.
+3. **Add the environment variables** `UPSTASH_REDIS_REST_URL` and
+   `UPSTASH_REDIS_REST_TOKEN` in the Vercel project settings, then deploy.
+
+Free tiers as of this writing: Upstash gives 500,000 commands per month, and one
+game costs 2. Vercel's Hobby plan is free for personal, non-commercial projects.
+Check the current figures at signup rather than trusting this paragraph.
+
+### Running a production build locally
+
+`server/server.js` serves `client/build` when that folder exists, with a
+single-page fallback that leaves `/api` paths alone. So `cd client && npm run
+build`, then start the server, and you get the production shape on one origin
+without deploying. Delete `client/build` afterwards, or the server will keep
+serving that snapshot instead of whatever you have changed since.
 
 Until this is deployed somewhere public, "global" means "everyone using your
 machine".
