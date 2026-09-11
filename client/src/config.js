@@ -11,6 +11,18 @@ export const CONSOLATION_MESSAGE =
   'Despair not! The robots have not won, math did.';
 
 /**
+ * Who built this, and where to find them. The footer renders the links in the
+ * order listed, so adding a profile is a one-line change here.
+ */
+export const AUTHOR = {
+  name: 'Hasanat Jahan',
+  links: [
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/hasanat-jahan/' },
+    { label: 'GitHub', url: 'https://github.com/HasanatJahan' },
+  ],
+};
+
+/**
  * End-of-game lines, picked at random so the same outcome does not read the
  * same way twice. Add as many as you like. Keep them to one or two short
  * sentences: they sit on a single line above the board.
