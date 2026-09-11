@@ -40,8 +40,8 @@ says it's offline and counts your session only.
 ### Tests
 
 ```bash
+npm test                  # the scoreboard: service, stores
 cd client && npm test     # the game: minimax, rules
-cd server && npm test     # the scoreboard: service, stores
 ```
 
 `client/src/game/minimax.test.js` plays out *every* line the human could choose,

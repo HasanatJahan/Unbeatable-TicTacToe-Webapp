@@ -30,3 +30,5 @@ yarn-error.log*
 
 # graphify knowledge graph output
 /graphify-out
+.vercel
+.env*
