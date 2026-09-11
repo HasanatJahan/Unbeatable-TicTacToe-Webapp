@@ -97,6 +97,11 @@
   line-height: 1.6;
 }
 
+.footer__cta {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
 .footer__link {
   color: var(--draw);
   transition: opacity 0.2s ease;
