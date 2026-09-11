@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tic-tac-toe">
+  <!--
+    Deliberately not a full 3x3 game: nine marks turn to mush at 16px. One X and
+    one O on the grid read as tic-tac-toe at tab size while staying legible.
+    Colours match the app's own human/robot palette.
+  -->
+  <rect width="64" height="64" rx="12" fill="#12121c"/>
+
+  <g stroke="#3a3a55" stroke-width="3" stroke-linecap="round">
+    <path d="M23.5 12v40M40.5 12v40M12 23.5h40M12 40.5h40"/>
+  </g>
+
+  <!-- Human's X, top left -->
+  <g stroke="#ff6b9d" stroke-width="5" stroke-linecap="round">
+    <path d="M13.5 13.5l8.5 8.5M22 13.5l-8.5 8.5"/>
+  </g>
+
+  <!-- Robot's O, centre -->
+  <circle cx="32" cy="32" r="5.5" fill="none" stroke="#4ecdc4" stroke-width="5"/>
+</svg>
